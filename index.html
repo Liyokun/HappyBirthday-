@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday - Thiên Hà 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #1a0030; /* Nền tối nguyên bản để nổi bật sao */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Quicksand', sans-serif;
+    overflow: hidden;
+    cursor: pointer;
+    transition: opacity 1s ease; /* Dùng cho lúc chuyển cảnh */
+  }
+
+  /* ===== ENVELOPE ===== */
+  #envelope-scene {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    perspective: 800px;
+    transition: transform 0.3s;
+    animation: floatEnv 3s ease-in-out infinite; /* Hiệu ứng lơ lửng nhẹ */
+  }
+  #envelope-scene:hover { transform: scale(1.04) translateY(-5px); }
+
+  @keyframes floatEnv {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Thân thư: Hồng nhạt phối trắng */
+  .env-body {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(145deg, #ffffff, #ffcce6);
+    border-radius: 12px;
+    position: absolute;
+    box-shadow: 0 20px 60px rgba(255,180,210,0.5);
+  }
+
+  /* Nắp thư */
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 160px solid transparent;
+    border-right: 160px solid transparent;
+    border-top: 120px solid #ffb3d9; /* Hồng nhạt */
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(.4,0,.2,1); /* Hiệu ứng mở nguyên bản */
+    z-index: 10;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+  }
+  .env-flap.open {
+    transform: rotateX(-180deg);
+  }
+
+  .env-bottom-left {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-bottom: 110px solid #ff99cc;
+    border-right: 160px solid transparent;
+    border-radius: 0 0 0 12px;
+  }
+  .env-bottom-right {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 0; height: 0;
+    border-bottom: 110px solid #ff99cc;
+    border-left: 160px solid transparent;
+    border-radius: 0 0 12px 0;
+  }
+
+  .env-hint {
+    position: absolute;
+    bottom: -36px;
+    width: 100%;
+    text-align: center;
+    color: rgba(255,180,230,0.85);
+    font-size: 13px;
+    letter-spacing: 1px;
+    animation: pulse 1.5s infinite;
+    transition: opacity 0.3s;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+
+  .seal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, #fff 30%, #ff99cc 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 0 20px rgba(255,153,204,0.6);
+    z-index: 5;
+    transition: opacity 0.3s;
+  }
+
+  /* Stars bg nguyên bản */
+  .star {
+    position: fixed;
+    background: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: twinkle linear infinite;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.1} 50%{opacity:0.9} }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div id="envelope-scene" onclick="openAndTransition()">
+  <div class="env-body"></div>
+  <div class="env-bottom-left"></div>
+  <div class="env-bottom-right"></div>
+  <div class="seal" id="seal">🎂</div>
+  <div class="env-flap" id="flap"></div>
+  <div class="env-hint" id="hint">✨ Nhấn để mở thiệp ✨</div>
+</div>
+
+<script>
+// Giữ nguyên logic tạo sao của bạn
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    top:${Math.random()*100}vh; left:${Math.random()*100}vw;
+    animation-duration:${Math.random()*3+1}s;
+    animation-delay:${Math.random()*3}s;
+    opacity:${Math.random()};
+  `;
+  starsEl.appendChild(s);
+}
+
+// Logic mở thư và chuyển cảnh
+let isClicked = false;
+const clickAudio = new Audio('click.mp3'); 
+
+function openAndTransition() {
+  if (isClicked) return;
+  isClicked = true;
+
+  // 1. Phát âm thanh
+  clickAudio.play().catch(e => console.log("Trình duyệt chặn autoplay âm thanh"));
+
+  // 2. Chạy animation mở nắp thư của bạn
+  document.getElementById('flap').classList.add('open');
+  document.getElementById('seal').style.opacity = '0';
+  document.getElementById('hint').style.opacity = '0';
+
+  // 3. Đợi nắp mở xong (0.7s) thì bắt đầu mờ màn hình
+  setTimeout(() => {
+    document.body.style.opacity = '0';
+  }, 700);
+
+  // 4. Mờ xong thì nhảy sang file tiếp theo
+  setTimeout(() => {
+    window.location.href = 'sky_start.html';
+  }, 1600);
+}
+</script>
+</body>
+</html>

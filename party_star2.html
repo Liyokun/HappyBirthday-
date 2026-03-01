@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nguyện Ước Đêm Sao - Thiên Hà</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            /* Background theo ảnh bạn gửi */
+            background-image: url('party_star.png'); /* Sử dụng ảnh background gốc */
+            background-size: cover; background-position: center; background-attachment: fixed;
+            height: 100vh; overflow: hidden; font-family: 'Quicksand', sans-serif;
+            color: white; position: relative;
+        }
+
+        body::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(0, 0, 0, 0.25); z-index: 1; /* Lớp phủ tối nhẹ */
+        }
+
+        /* ================= 1. CÁC HIỆU ỨNG NỀN ================= */
+        /* Canvas Sao băng (Full màn hình nhưng logic rớt ở trên) */
+        #meteor-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2; pointer-events: none;
+        }
+
+        /* Canvas Đom đóm & Bong bóng (Nửa dưới) */
+        #bottom-effects {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 50vh;
+            z-index: 3; pointer-events: none;
+        }
+
+        /* ================= 2. CON HẠC & DÒNG CHỮ ================= */
+        #crane-scene {
+            position: absolute; inset: 0; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; z-index: 10; gap: 20px;
+        }
+
+        #hac-container {
+            cursor: pointer; transition: transform 0.3s ease;
+            animation: floatCrane 4s ease-in-out infinite;
+        }
+        #hac-container:hover { transform: scale(1.1); }
+        #hac-container:active { transform: scale(0.95); }
+
+        #hac-giay { width: 150px; height: auto; filter: drop-shadow(0 0 20px rgba(255, 200, 255, 0.8)); }
+
+        #wish-hint {
+            font-size: 14px; color: rgba(255, 230, 255, 0.9);
+            letter-spacing: 2px; text-transform: uppercase;
+            animation: pulseText 2s infinite; text-shadow: 0 0 10px rgba(255, 150, 200, 0.6);
+        }
+        @keyframes floatCrane { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes pulseText { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; text-shadow: 0 0 15px #ff99cc;} }
+
+        /* ================= 3. POPUP THIỆP (Phong cách Glow rực rỡ) ================= */
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+            display: none; justify-content: center; align-items: center;
+            z-index: 100; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            opacity: 0; transition: opacity 0.5s ease;
+        }
+        .overlay.show { display: flex; opacity: 1; }
+
+        .birthday-card {
+            position: relative; width: 90%; max-width: 450px; text-align: center;
+            background: linear-gradient(160deg, rgba(45,0,80,0.85) 0%, rgba(26,0,46,0.85) 100%);
+            border: 1px solid rgba(255,100,220,0.5); border-radius: 24px; padding: 40px 30px;
+            box-shadow: 0 0 40px rgba(200,0,255,0.4), inset 0 0 30px rgba(255,100,200,0.2);
+            transform: scale(0.8) translateY(30px); transition: all 0.6s cubic-bezier(.17,.67,.35,1.3);
+            overflow: hidden;
+        }
+        .overlay.show .birthday-card { transform: scale(1) translateY(0); }
+
+        /* Nền lấp lánh nhẹ bên trong thiệp */
+        .birthday-card::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at 20% 20%, rgba(255,80,200,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(100,0,255,0.15) 0%, transparent 50%);
+        }
+
+        /* Elements trong thiệp (Tham khảo HappyBirthday_TH) */
+        .emoji-row { font-size: 32px; letter-spacing: 6px; margin-bottom: 15px; animation: bounce 1s ease infinite alternate; }
+        @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-8px)} }
+
+        .happy-birthday {
+            font-family: 'Dancing Script', cursive; font-size: clamp(32px, 8vw, 45px);
+            background: linear-gradient(90deg, #ff6fd8, #ffcc00, #ff6fd8); background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 2s linear infinite; margin-bottom: 5px;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .name {
+            font-family: 'Dancing Script', cursive; font-size: clamp(38px, 10vw, 55px); color: #fff;
+            text-shadow: 0 0 15px #ff80ff, 0 0 30px #ff50c8, 0 0 60px #c832ff;
+            animation: glow 1.5s ease-in-out infinite alternate; margin-bottom: 15px;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 15px #ff80ff, 0 0 30px #ff50c8; }
+            to   { text-shadow: 0 0 25px #ffaaff, 0 0 50px #ff80de, 0 0 80px #e060ff; }
+        }
+
+        .divider { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, #ff6fd8, transparent); margin: 0 auto 20px; }
+
+        .card-msg {
+            color: rgba(255,230,255,0.9); font-size: 15px; line-height: 1.6;
+            margin-bottom: 25px; font-weight: 600; position: relative; z-index: 2;
+        }
+
+        .wish-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 25px; }
+        .tag {
+            background: rgba(255,100,200,0.15); border: 1px solid rgba(255,100,200,0.4);
+            color: #ffaaee; padding: 6px 14px; border-radius: 50px; font-size: 13px;
+            animation: tagFloat 3s ease-in-out infinite;
+        }
+        .tag:nth-child(2) { animation-delay: 0.5s; } .tag:nth-child(3) { animation-delay: 1s; } .tag:nth-child(4) { animation-delay: 1.5s; }
+        @keyframes tagFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+
+        /* Nút Đóng */
+        .close-btn {
+            background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white; padding: 10px 35px; border-radius: 25px; position: relative; z-index: 2;
+            font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.3s; font-family: 'Quicksand', sans-serif;
+        }
+        .close-btn:hover { background: rgba(255, 255, 255, 0.3); box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        .close-btn:active { transform: scale(0.95); }
+
+        /* Pháo hoa (Confetti) */
+        #particles { position: absolute; inset: 0; pointer-events: none; z-index: 101; overflow: hidden; }
+        .particle-item { position: absolute; animation: fall linear forwards; }
+        @keyframes fall {
+            0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="wind-sound" src="wind.mp3" autoplay loop></audio>
+
+    <canvas id="meteor-canvas"></canvas>
+
+    <canvas id="bottom-effects"></canvas>
+
+    <div id="crane-scene">
+        <div id="hac-container" onclick="openWishCard()">
+            <img src="hac_giay.png" alt="Con hạc nguyện ước" id="hac-giay">
+        </div>
+        <div id="wish-hint">Nhấp để mở nguyện ước ✨</div>
+    </div>
+
+    <div id="card-overlay" class="overlay">
+        <div id="particles"></div> <div class="birthday-card">
+            <div class="emoji-row">🎉🎂🎁🌟🎊</div>
+            <div class="happy-birthday">Happy Birthday!</div>
+            <div class="name">Thiên Hà ✨</div>
+            <div class="divider"></div>
+            <p class="card-msg">
+                Chúc bạn có một ngày sinh nhật thật trọn vẹn bên những người mà bạn yêu thương.<br><br>
+                Mong rằng mọi điều ước khi bạn nhấn vào ngôi sao này sẽ sớm trở thành hiện thực. Luôn tỏa sáng rực rỡ nhé!
+            </p>
+            <div class="wish-tags">
+                <div class="tag">💫 Bình an</div>
+                <div class="tag">🌸 Hạnh phúc</div>
+                <div class="tag">✨ Thành công</div>
+                <div class="tag">🎀 Yêu thương</div>
+            </div>
+            <button class="close-btn" onclick="closeWishCard()">Đóng thiệp</button>
+        </div>
+    </div>
+
+    <script>
+        // ================= 1. XỬ LÝ ÂM THANH =================
+        const windAudio = document.getElementById('wind-sound');
+        windAudio.volume = 0.5; // Đặt âm lượng 50%
+
+        function playMusic() {
+            windAudio.play().catch(error => {
+                console.log("Autoplay bị chặn, đang đợi tương tác để phát nhạc...");
+                
+                // Dự phòng: Phát nhạc ngay khi có chạm (mobile) hoặc click (desktop)
+                document.addEventListener('click', () => { windAudio.play(); }, { once: true });
+                document.addEventListener('touchstart', () => { windAudio.play(); }, { once: true });
+            });
+        }
+
+        // Tự động kích hoạt ngay khi mở file
+        playMusic();
+
+        // ================= 2. CANVAS SAO BĂNG (Từ file effect.html, số lượng ít) =================
+        function initMeteorShower() {
+            const canvasM = document.getElementById('meteor-canvas');
+            const ctxM = canvasM.getContext('2d');
+            canvasM.width = window.innerWidth;
+            canvasM.height = window.innerHeight;
+            
+            let meteors = [];
+            class Meteor {
+                constructor() { this.reset(); }
+                reset() {
+                    // Ưu tiên rớt từ nửa trên màn hình
+                    this.x = Math.random() * canvasM.width * 1.5; 
+                    this.y = -(Math.random() * 200 + 50); // Luôn bắt đầu từ trên cao
+                    this.len = Math.random() * 60 + 40;
+                    this.speed = Math.random() * 2 + 1.5; 
+                    this.size = Math.random() * 1.5 + 0.5;
+                }
+                update() {
+                    this.x -= this.speed; // Bay xiên từ phải sang trái
+                    this.y += this.speed;
+                    if (this.x < -100 || this.y > canvasM.height) this.reset();
+                }
+                draw() {
+                    ctxM.save();
+                    ctxM.translate(this.x, this.y);
+                    ctxM.rotate(-Math.PI / 4); // Góc nghiêng sao băng
+                    const gradient = ctxM.createLinearGradient(0, 0, this.len, 0);
+                    gradient.addColorStop(0, "rgba(255,255,255,1)");
+                    gradient.addColorStop(1, "rgba(255,255,255,0)");
+                    ctxM.fillStyle = gradient;
+                    ctxM.fillRect(0, 0, this.len, this.size);
+                    ctxM.restore();
+                }
+            }
+            // CHỈ TẠO 3 SAO BĂNG ĐỂ KHÔNG BỊ RỐI
+            for(let i=0; i<3; i++) meteors.push(new Meteor());
+
+            function animateMeteors() {
+                ctxM.clearRect(0, 0, canvasM.width, canvasM.height);
+                meteors.forEach(m => { m.update(); m.draw(); });
+                requestAnimationFrame(animateMeteors);
+            }
+            animateMeteors();
+        }
+        initMeteorShower();
+
+        // ================= 3. CANVAS ĐOM ĐÓM & BONG BÓNG (Nửa dưới) =================
+        const canvasB = document.getElementById('bottom-effects');
+        const ctxB = canvasB.getContext('2d');
+        
+        function resizeBottomCanvas() {
+            canvasB.width = window.innerWidth;
+            canvasB.height = window.innerHeight / 2;
+        }
+        window.addEventListener('resize', resizeBottomCanvas);
+        resizeBottomCanvas();
+
+        let particles = [];
+
+        class Particle {
+            constructor(type) {
+                this.type = type; // 'firefly' hoặc 'bubble'
+                this.reset();
+                this.y = Math.random() * canvasB.height; // Phân bố ngẫu nhiên lúc đầu
+            }
+
+            reset() {
+                this.x = Math.random() * canvasB.width;
+                this.y = canvasB.height + 10; // Reset từ dưới đáy lên
+                this.size = this.type === 'firefly' ? Math.random() * 2 + 1 : Math.random() * 3 + 2;
+                this.speedY = this.type === 'firefly' ? (Math.random() - 0.5) * 0.4 : -(Math.random() * 0.5 + 0.3);
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                
+                // Đom đóm: Vàng sáng. Bong bóng: Cam đào/Hồng nhạt (Tone hoàng hôn)
+                this.baseAlpha = Math.random() * 0.5 + 0.3;
+                if(this.type === 'firefly') {
+                    this.colorRGB = '255, 240, 150';
+                } else {
+                    const colors = ['255, 179, 128', '255, 153, 204', '255, 204, 153']; // Tone ấm
+                    this.colorRGB = colors[Math.floor(Math.random() * colors.length)];
+                }
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+
+                if (this.type === 'firefly') {
+                    if (this.y > canvasB.height) this.speedY *= -1;
+                    if (this.x < 0 || this.x > canvasB.width) this.speedX *= -1;
+                    // Đom đóm mờ dần khi chạm đỉnh mép trên của nửa dưới màn hình
+                    if(this.y < 0) this.speedY *= -1; 
+                }
+
+                if (this.type === 'bubble' && this.y < -20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                // LOGIC MỜ DẦN KHI BAY LÊN (Fade out ở 100px trên cùng của Canvas dưới)
+                let currentAlpha = this.baseAlpha;
+                if(this.y < 100) {
+                    currentAlpha = this.baseAlpha * (this.y / 100); 
+                    if(currentAlpha < 0) currentAlpha = 0;
+                }
+
+                ctxB.beginPath();
+                ctxB.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctxB.fillStyle = `rgba(${this.colorRGB}, ${currentAlpha})`;
+                
+                if (this.type === 'firefly') {
+                    ctxB.shadowBlur = 12;
+                    ctxB.shadowColor = `rgba(255, 240, 150, ${currentAlpha})`;
+                } else {
+                    ctxB.shadowBlur = 0;
+                }
+                ctxB.fill();
+            }
+        }
+
+        // Tạo 35 đom đóm và 20 bong bóng
+        for(let i=0; i<35; i++) particles.push(new Particle('firefly'));
+        for(let i=0; i<20; i++) particles.push(new Particle('bubble'));
+
+        function animateBottom() {
+            ctxB.clearRect(0, 0, canvasB.width, canvasB.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateBottom);
+        }
+        animateBottom();
+
+        // ================= 4. POPUP & CONFETTI =================
+        const overlay = document.getElementById('card-overlay');
+        const particleContainer = document.getElementById('particles');
+
+        function openWishCard() {
+            overlay.classList.add('show');
+            launchConfetti();
+        }
+
+        function closeWishCard() {
+            overlay.classList.remove('show');
+            // Dọn dẹp rác pháo hoa sau khi đóng
+            setTimeout(() => { particleContainer.innerHTML = ''; }, 500);
+        }
+
+        // Kế thừa hiệu ứng tung quà từ HappyBirthday_TH
+        function launchConfetti() {
+            particleContainer.innerHTML = ''; // Reset
+            const colors = ['#ff6fd8','#ffcc00','#00e5ff','#ff5555','#aaff80','#ff80aa','#c87eff'];
+            const shapes = ['50%','4px'];
+
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const p = document.createElement('div');
+                    p.className = 'particle-item';
+                    const size = Math.random() * 10 + 4;
+                    const color = colors[Math.floor(Math.random()*colors.length)];
+                    const shape = shapes[Math.floor(Math.random()*shapes.length)];
+                    p.style.cssText = `
+                        width:${size}px; height:${size}px; background:${color};
+                        border-radius:${shape}; left:${Math.random()*100}vw; top:-20px;
+                        animation-duration:${Math.random()*3+2}s;
+                    `;
+                    particleContainer.appendChild(p);
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>

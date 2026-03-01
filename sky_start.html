@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bầu Trời Sao - Sinh Nhật Thiên Hà</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            /* Nền liên kết theo yêu cầu của bạn */
+            background-image: url('sky_start.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-color: #0f2027; /* Màu dự phòng nếu ảnh lỗi */
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-in-out; /* Dùng để mờ toàn cảnh lúc kết thúc */
+        }
+
+        /* ===== HIỆU ỨNG ÁNH SAO ===== */
+        #stars-layer {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            transition: opacity 1.5s ease; /* Mượt mà khi vụt tắt */
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #fff;
+            animation: twinkle ease-in-out infinite;
+        }
+        @keyframes twinkle { 
+            0%, 100% { opacity: 0.1; transform: scale(0.5); } 
+            50% { opacity: 1; transform: scale(1.2); } 
+        }
+
+        /* ===== HIỆU ỨNG SAO BĂNG ===== */
+        #meteor-canvas {
+            position: fixed; inset: 0; z-index: 2; pointer-events: none;
+            opacity: 0; /* Ẩn lúc đầu */
+            transition: opacity 1.5s ease;
+        }
+
+        /* ===== KHU VỰC CHỮ ===== */
+        #text-container {
+            z-index: 10;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: -100px
+        }
+
+        /* Chữ Thiên Hà (Viết tay) */
+        .name-container {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(60px, 10vw, 100px);
+            color: #fff;
+            display: flex;
+        }
+        .char {
+            opacity: 0; /* Ẩn từng chữ */
+            filter: blur(10px);
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .char.show {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        /* Chữ Happy Birthday (Chữ thường) */
+        .hpbd-text {
+            font-family: 'Quicksand', sans-serif;
+            font-size: clamp(20px, 4vw, 35px);
+            color: #fff;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s ease;
+        }
+        .hpbd-text.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Hiệu ứng Glow Sáng lên */
+        .glow-active .char {
+            text-shadow: 0 0 10px #fff, 0 0 20px #00e5ff, 0 0 40px #00e5ff;
+        }
+        .glow-active .hpbd-text {
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff99cc;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="stars-layer"></div>
+
+    <canvas id="meteor-canvas"></canvas>
+
+    <div id="text-container">
+        <div class="name-container" id="name"></div>
+        <div class="hpbd-text" id="hpbd">Happy Birthday</div>
+    </div>
+
+    <script>
+        // ================= 1. KHỞI TẠO ÁNH SAO =================
+        const starsLayer = document.getElementById('stars-layer');
+        for (let i = 0; i < 60; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.animationDuration = (2 + Math.random() * 4) + 's';
+            star.style.animationDelay = '-' + (Math.random() * 5) + 's';
+            starsLayer.appendChild(star);
+        }
+
+        // ================= 2. ENGINE SAO BĂNG (Từ file effect.html) =================
+        function startMeteors() {
+            const canvas = document.getElementById('meteor-canvas');
+            canvas.style.opacity = '1'; // Bật hiển thị sao băng
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let meteors = [];
+            class Meteor {
+                constructor() { this.reset(); }
+                reset() {
+                    if(Math.random() > 0.5) { this.x = Math.random() * canvas.width; this.y = -100; } 
+                    else { this.x = -100; this.y = Math.random() * canvas.height; }
+                    this.len = Math.random() * 80 + 30;
+                    this.speed = Math.random() * 3 + 2; 
+                    this.size = Math.random() * 2 + 0.5;
+                }
+                update() {
+                    this.x += this.speed; this.y += this.speed;
+                    if (this.x > canvas.width + 100 || this.y > canvas.height + 100) this.reset();
+                }
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(Math.PI / 4);
+                    const gradient = ctx.createLinearGradient(0, 0, this.len, 0);
+                    gradient.addColorStop(0, "rgba(255,255,255,0)");
+                    gradient.addColorStop(1, "rgba(255,255,255,1)");
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, this.len, this.size);
+                    ctx.restore();
+                }
+            }
+            for(let i=0; i<15; i++) meteors.push(new Meteor());
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                meteors.forEach(m => { m.update(); m.draw(); });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // ================= 3. KỊCH BẢN TIMELINE =================
+        
+        // Chuẩn bị tách từng chữ "Thiên Hà"
+        const nameStr = "Thiên Hà";
+        const nameContainer = document.getElementById('name');
+        nameStr.split('').forEach(char => {
+            const span = document.createElement('span');
+            span.textContent = char === ' ' ? '\u00A0' : char; // Giữ khoảng trắng
+            span.className = 'char';
+            nameContainer.appendChild(span);
+        });
+        const charElements = document.querySelectorAll('.char');
+
+        // [GIÂY THỨ 3]: Vụt tắt sao tĩnh -> Bật sao băng
+        setTimeout(() => {
+            starsLayer.style.opacity = '0'; // Sao tĩnh biến mất
+            startMeteors(); // Sao băng xuất hiện
+        }, 3000);
+
+        // [GIÂY THỨ 6]: Bắt đầu hiện tên "Thiên Hà" (sau 3s sao băng xuất hiện)
+        setTimeout(() => {
+            charElements.forEach((char, index) => {
+                setTimeout(() => {
+                    char.classList.add('show');
+                }, index * 300); // Mỗi chữ cách nhau 300ms
+            });
+
+            // Tính toán thời gian viết xong tên (Số lượng chữ * 300ms)
+            const typingDuration = charElements.length * 300;
+
+            // Khi TÊN VIẾT XONG
+            setTimeout(() => {
+                // Hiện chữ Happy Birthday
+                document.getElementById('hpbd').classList.add('show');
+
+                // Chờ một nhịp nhỏ (500ms) rồi BẬT GLOW SÁNG LÊN
+                setTimeout(() => {
+                    document.getElementById('text-container').classList.add('glow-active');
+
+                    // [DUY TRÌ GLOW 3 GIÂY] rồi mờ dần toàn cảnh
+                    setTimeout(() => {
+                        document.body.style.opacity = '0';
+
+                        // Chuyển sang file party_start.html sau khi mờ xong (1s)
+                        setTimeout(() => {
+                            window.location.href = 'party_star1.html';
+                        }, 1000);
+
+                    }, 3000); // Chờ 3s duy trì Glow
+
+                }, 500); 
+
+            }, typingDuration); 
+
+        }, 6000);
+
+    </script>
+</body>
+</html>

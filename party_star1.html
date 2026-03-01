@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hành Trình Kỷ Niệm - Thiên Hà</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Quicksand', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: #050505; 
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ================= 1. GIAO DIỆN SLIDESHOW HỒI TƯỞNG ================= */
+        #slideshow-view {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100; transition: opacity 1.5s ease-in-out;
+        }
+
+        #slide-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            filter: blur(25px) brightness(0.6); transform: scale(1.1);
+            transition: background-image 1s ease-in-out;
+            z-index: 1;
+        }
+
+        #slide-img {
+            position: relative; z-index: 2;
+            width: 90%; max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(255,255,255,0.2);
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease;
+            opacity: 0; transform: scale(0.95);
+        }
+        #slide-img.show { opacity: 1; transform: scale(1); }
+
+        /* ================= 2. GIAO DIỆN ALBUM ================= */
+        #album-view {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; z-index: 50;
+            background-image: url('album1.jpg'); 
+            background-size: cover; background-position: center;
+            opacity: 0; transition: opacity 1.5s ease;
+        }
+
+        .heavy-glass {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header {
+            display: flex; justify-content: center; align-items: center;
+            padding: 20px; z-index: 50; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .title {
+            font-family: 'Dancing Script', cursive; font-size: 32px;
+            letter-spacing: 2px; text-shadow: 0 0 15px rgba(255,255,255,0.8);
+        }
+
+        .content-scroll { 
+            flex: 1; overflow-y: auto; padding: 40px 20px; 
+            display: flex; flex-direction: column; align-items: center; gap: 100px; /* Tăng khoảng cách để chứa hiệu ứng nghiêng */
+        }
+
+        /* ================= STACKED CARDS (Giao diện thẻ bài) ================= */
+        /* Kích thước hoán đổi: Rộng 280px, Cao 140px. flex-shrink: 0 CHỐNG ÉP DẸP */
+        .theme-stack { 
+            position: relative; 
+            width: 280px; 
+            height: 140px; 
+            flex-shrink: 0; 
+            cursor: pointer; 
+            transition: 0.3s; 
+        }
+        .theme-stack:active { transform: scale(0.95); }
+        
+        .layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            background-size: cover; background-position: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: 0.3s;
+        }
+        
+        .layer-1 { z-index: 3; border-color: rgba(255,255,255,0.5); }
+
+        /* Các kiểu nghiêng thẻ (Kế thừa logic index.html, chỉnh lại thông số tịnh tiến cho hợp tỷ lệ ngang) */
+        .style-1 .layer-3 { transform: rotate(-10deg) translate(-15px, 15px); z-index: 1; }
+        .style-1 .layer-2 { transform: rotate(-5deg) translate(-8px, 8px); z-index: 2; }
+        .style-1 .layer-1 { transform: rotate(0deg); }
+
+        .style-2 .layer-3 { transform: rotate(10deg) translate(15px, 15px); z-index: 1; }
+        .style-2 .layer-2 { transform: rotate(5deg) translate(8px, 8px); z-index: 2; }
+        .style-2 .layer-1 { transform: rotate(0deg); }
+
+        /* ================= NÚT CHUYỂN CẢNH ================= */
+        .party-btn {
+            flex-shrink: 0; /* Chống ép dẹp */
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white; font-size: 16px; font-weight: bold; font-family: 'Quicksand', sans-serif;
+            padding: 15px 35px; border-radius: 30px; margin-top: 10px; margin-bottom: 50px;
+            cursor: pointer; box-shadow: 0 5px 20px rgba(0,0,0,0.4), 0 0 15px rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        .party-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.3); }
+
+    </style>
+</head>
+<body>
+
+    <div id="slideshow-view">
+        <div id="slide-bg"></div>
+        <img id="slide-img" src="" alt="Kỷ niệm">
+    </div>
+
+    <div id="album-view">
+        <div class="header heavy-glass">
+            <div class="title">Thien Ha's Album</div>
+        </div>
+        
+        <div class="content-scroll" id="album-content">
+            <button class="party-btn" onclick="goToParty()">Nhấp để vào buổi tiệc ✨</button>
+        </div>
+    </div>
+
+    <script src="assistant.js"></script>
+
+    <script>
+        // Danh sách ảnh
+        const images = ['TH1.jpg', 'TH2.jpg', 'TH3.jpg', 'TH4.jpg', 'TH5.jpg', 'TH6.jpg', 'TH7.png'];
+        
+        const slideView = document.getElementById('slideshow-view');
+        const slideBg = document.getElementById('slide-bg');
+        const slideImg = document.getElementById('slide-img');
+        const albumView = document.getElementById('album-view');
+        const albumContent = document.getElementById('album-content');
+        
+        let currentIndex = 0;
+
+        // ================= LOGIC SLIDESHOW =================
+        function updateSlide() {
+            if (currentIndex >= images.length) {
+                endSlideshow();
+                return;
+            }
+
+            const currentSrc = images[currentIndex];
+            slideImg.classList.remove('show');
+            
+            setTimeout(() => {
+                slideBg.style.backgroundImage = `url('${currentSrc}')`;
+                slideImg.src = currentSrc;
+                slideImg.classList.add('show');
+                
+                currentIndex++;
+                setTimeout(updateSlide, 3000);
+            }, 800); 
+        }
+
+        function endSlideshow() {
+    slideView.style.opacity = '0';
+    setTimeout(() => {
+        slideView.style.display = 'none';
+        albumView.style.display = 'flex';
+        setTimeout(() => { 
+            albumView.style.opacity = '1';
+            // GỌI NHÂN VẬT Ở ĐÂY
+            if(window.showAssistant) {
+                window.showAssistant();
+            }
+        }, 100);
+    }, 1500);
+}
+
+        // ================= TẠO ALBUM THẺ BÀI (Chính xác như index.html) =================
+        function renderAlbum() {
+            const partyBtn = document.querySelector('.party-btn');
+            
+            images.forEach((src) => {
+                // Random nghiêng trái (1) hoặc phải (2)
+                const styleType = Math.random() > 0.5 ? 1 : 2;
+                
+                const stack = document.createElement('div');
+                stack.className = `theme-stack style-${styleType}`;
+                
+                // Lớp 1 (trên cùng) chứa ảnh thật, lớp 2 và 3 là kính mờ đổ bóng
+                stack.innerHTML = `
+                    <div class="layer layer-3"></div>
+                    <div class="layer layer-2"></div>
+                    <div class="layer layer-1" style="background-image: url('${src}');"></div>
+                `;
+                
+                albumContent.insertBefore(stack, partyBtn);
+            });
+        }
+
+        // ================= LIÊN KẾT FILE CUỐI =================
+        function goToParty() {
+            document.body.style.transition = "opacity 1s ease";
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                window.location.href = 'party_star2.html';
+            }, 1000);
+        }
+
+        window.onload = function() {
+            renderAlbum();
+            setTimeout(updateSlide, 500); 
+        };
+    </script>
+</body>
+</html>
